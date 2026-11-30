@@ -140,5 +140,39 @@ describe("ModalTarefa", () => {
     expect(botaoSalvar).toHaveTextContent("Salvando..");
     expect(botaoSalvar).toBeDisabled();
   });
-  
+  test("ao editar, o onSalvar recebe o id e a coluna da tarefa (use objectContaining)", async () => {
+    const user = userEvent.setup();
+    const onSalvar = vi.fn().mockResolvedValue();
+    const onFechar = vi.fn();
+    const tarefa = {
+      id: 7,
+      texto: "Revisar a API",
+      coluna: "andamento",
+      idprioridade: 1,
+      usuario_id: 8,
+      projeto_id: 8,
+    };
+    abrirModal({ onSalvar, onFechar, tarefa });
+
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSalvar).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 7, coluna: "andamento" }),
+    );
+    expect(onFechar).toHaveBeenCalledTimes(1);
+  });
+
+  test("escolher admin como responsável envia usuario_id 8", async () => {
+    const user = userEvent.setup();
+    const onSalvar = vi.fn().mockResolvedValue();
+    abrirModal({ onSalvar });
+
+    await user.type(screen.getByLabelText("Tarefa"), "Estudar React");
+    await user.selectOptions(screen.getByLabelText("Responsável"), "8");
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(onSalvar).toHaveBeenCalledWith(
+      expect.objectContaining({ usuario_id: 8 }),
+    );
+  });
 });
