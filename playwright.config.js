@@ -4,6 +4,7 @@ process.loadEnvFile('e2e/.env');
 
 export default defineConfig({
   testDir: "./e2e",
+  workers: 1,
 
   use: {
     baseURL: "http://localhost:5173",
